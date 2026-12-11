@@ -362,4 +362,82 @@ with st.container(border=True):
 
     with col2:
         insulin = st.number_input("인슐린 (mu U/ml)", min_value=0.0, max_value=1000.0, value=vals["인슐린"], step=1.0, placeholder="예: 80.0")
-        bmi = st.number_input("BMI (체질량지수)", min_value=0.0, max_value=100.0, value=vals["BMI"], step=0.1, placeholder="
+        bmi = st.number_input("BMI (체질량지수)", min_value=0.0, max_value=100.0, value=vals["BMI"], step=0.1, placeholder="예: 23.5")
+        diabetes_pedigree = st.number_input("가족력 지수", min_value=0.0, max_value=5.0, value=vals["가족력지수"], step=0.01, placeholder="예: 0.35")
+        age = st.number_input("나이 (세)", min_value=1, max_value=120, value=vals["나이"], step=1, placeholder="예: 35")
+
+st.write("")
+
+with st.container(border=True):
+    st.markdown('<div class="card-header"><span class="step-badge">STEP 03</span><span class="card-title">건강검진 결과 한눈에 보기</span></div>', unsafe_allow_html=True)
+
+    items_data, normal_count, caution_items = evaluate_health_items(
+        glucose, blood_pressure, bmi, st.session_state.general_values
+    )
+
+    if items_data:
+        m1, m2, m3 = st.columns(3)
+        m1.metric("확인된 항목", f"{len(items_data)}개")
+        m2.metric("정상 범위", f"{normal_count}개")
+        m3.metric("주의 필요", f"{len(caution_items)}개")
+
+        if caution_items:
+            st.warning(f"🟠 **주의가 필요한 항목:** {', '.join(caution_items)}")
+        else:
+            st.success("🟢 확인된 모든 검사항목이 정상 참고치 범위 내에 있습니다.")
+
+        for item in items_data:
+            badge_html = '<span class="badge-normal">정상</span>' if item["is_normal"] else '<span class="badge-caution">주의 필요</span>'
+            row_html = f'<div class="metric-row-card"><div><div class="metric-name">{item["name"]}</div><div class="metric-ref">정상 참고치: {item["ref_str"]}</div></div><div class="metric-right"><div class="metric-val">{item["value_str"]}</div>{badge_html}</div></div>'
+            st.markdown(row_html, unsafe_allow_html=True)
+
+        st.caption("※ 위 결과는 일반 건강검진 참고치를 기준으로 단순 비교한 내용이며, 정확한 의학적 판정은 검진기관 소견서를 확인하세요.")
+    else:
+        st.info("STEP 01에서 건강검진 결과표를 올리거나 STEP 02에 수치를 입력하면 항목별 정상 범위 리포트가 자동으로 나타납니다.")
+
+st.write("")
+
+with st.container(border=True):
+    st.markdown('<div class="card-header"><span class="step-badge">STEP 04</span><span class="card-title">AI 당뇨 참고 분석</span></div>', unsafe_allow_html=True)
+    st.caption("STEP 02에 입력된 8가지 항목을 바탕으로 학습된 딥러닝 모델의 참고 지수를 확인합니다.")
+
+    if st.button("AI 분석 결과 확인하기", type="primary", use_container_width=True):
+        inputs = {
+            "임신횟수": pregnancies,
+            "혈당": glucose,
+            "혈압": blood_pressure,
+            "피부두께": skin_thickness,
+            "인슐린": insulin,
+            "BMI": bmi,
+            "가족력지수": diabetes_pedigree,
+            "나이": age,
+        }
+
+        empty_fields = [name for name, value in inputs.items() if value is None]
+
+        if empty_fields:
+            st.error(f"❌ 다음 항목이 비어 있어 AI 분석을 진행할 수 없습니다: **{', '.join(empty_fields)}**\n\nSTEP 02의 빈 칸에 숫자를 입력한 뒤 다시 눌러주세요.")
+        else:
+            columns = ["임신횟수", "혈당", "혈압", "피부두께", "인슐린", "BMI", "가족력지수", "나이"]
+            input_df = pd.DataFrame([[
+                pregnancies, glucose, blood_pressure, skin_thickness,
+                insulin, bmi, diabetes_pedigree, age
+            ]], columns=columns)
+
+            input_scaled = scaler.transform(input_df)
+            probability = float(model.predict(input_scaled, verbose=0)[0][0])
+            percent = probability * 100
+
+            result_html = f'<div class="ai-result-card"><div class="ai-score-label">📊 딥러닝 학습 모델 기준 참고 지수</div><div class="ai-score-value">{percent:.1f}%</div></div>'
+            st.markdown(result_html, unsafe_allow_html=True)
+            st.progress(min(max(probability, 0.0), 1.0))
+
+            if probability >= 0.5:
+                st.warning("입력된 수치는 학습 데이터 기준으로 **주의가 필요한 구간**에 가깝습니다. 정확한 건강 상태는 반드시 의료기관 전문의와 상담하세요.")
+            else:
+                st.success("입력된 수치는 학습 데이터 기준으로 **일반적인 구간**에 가깝습니다. 정기적인 건강검진으로 꾸준히 관리하세요.")
+
+            st.caption("※ 본 결과는 딥러닝 학습용 데이터셋을 기반으로 산출된 교육용 참고 수치이며, 의학적 진단이 아닙니다.")
+
+FOOTER_HTML = '<div class="footer-text">CHECK ON (체크온) · 스마트 건강검진 결과 분석 서비스<br>본 서비스는 교육 및 건강 정보 확인 목적의 참고용 도구입니다.</div>'
+st.markdown(FOOTER_HTML, unsafe_allow_html=True)
