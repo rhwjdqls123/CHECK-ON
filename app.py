@@ -345,4 +345,128 @@ with st.container(border=True):
                 st.session_state.raw_ocr_text = raw_text
                 st.session_state.ocr_values = parse_model_values(raw_text)
                 st.session_state.general_values = parse_general_values(raw_text)
-                st.session_state.last_processed_key = source_
+                st.session_state.last_processed_key = source_key
+
+        found_model_items = [k for k, v in st.session_state.ocr_values.items() if v is not None]
+        missing_model_items = [k for k, v in st.session_state.ocr_values.items() if v is None]
+
+        if found_model_items:
+            st.success(f"✅ 자동 인식된 AI 모델 항목 ({len(found_model_items)}개): {', '.join(found_model_items)}")
+        if missing_model_items:
+            st.warning(f"⚠️ 결과표에서 찾지 못한 항목 ({len(missing_model_items)}개): {', '.join(missing_model_items)} → 아래 STEP 02 칸에 직접 입력해 주세요.")
+
+        with st.expander("🔍 OCR이 읽어온 전체 텍스트 확인하기"):
+            st.text(st.session_state.raw_ocr_text if st.session_state.raw_ocr_text else "인식된 텍스트가 없습니다.")
+
+st.write("")
+
+with st.container(border=True):
+    st.markdown('<div class="card-header"><span class="step-badge">STEP 02</span><span class="card-title">AI 분석용 수치 확인 및 수정</span></div>', unsafe_allow_html=True)
+    st.caption("자동 입력된 값이 잘못 인식되었다면 직접 수정할 수 있습니다. (허용 범위를 벗어나는 엉뚱한 값은 입력이 제한됩니다.)")
+
+    vals = st.session_state.ocr_values
+    col1, col2 = st.columns(2)
+
+    with col1:
+        pregnancies = st.number_input("임신 횟수 (회, 0~20)", min_value=0, max_value=20, value=vals["임신횟수"], step=1, placeholder="예: 0")
+        glucose = st.number_input("공복 혈당 (mg/dL, 1~500)", min_value=0.0, max_value=500.0, value=vals["혈당"], step=1.0, placeholder="예: 100.0")
+        blood_pressure = st.number_input("이완기 혈압 (mmHg, 1~250)", min_value=0.0, max_value=250.0, value=vals["혈압"], step=1.0, placeholder="예: 70.0")
+        skin_thickness = st.number_input("피부두께 (mm, 1~100)", min_value=0.0, max_value=100.0, value=vals["피부두께"], step=1.0, placeholder="예: 20.0")
+
+    with col2:
+        insulin = st.number_input("인슐린 (mu U/ml, 0~900)", min_value=0.0, max_value=900.0, value=vals["인슐린"], step=1.0, placeholder="예: 80.0")
+        bmi = st.number_input("BMI (체질량지수, 10~80)", min_value=0.0, max_value=80.0, value=vals["BMI"], step=0.1, placeholder="예: 23.5")
+        diabetes_pedigree = st.number_input("가족력 지수 (0.01~3.0)", min_value=0.0, max_value=3.0, value=vals["가족력지수"], step=0.01, placeholder="예: 0.35")
+        age = st.number_input("나이 (세, 1~120)", min_value=1, max_value=120, value=vals["나이"], step=1, placeholder="예: 35")
+
+st.write("")
+
+with st.container(border=True):
+    st.markdown('<div class="card-header"><span class="step-badge">STEP 03</span><span class="card-title">건강검진 결과 한눈에 보기</span></div>', unsafe_allow_html=True)
+
+    items_data, normal_count, caution_items = evaluate_health_items(
+        glucose, blood_pressure, bmi, st.session_state.general_values
+    )
+
+    if items_data:
+        m1, m2, m3 = st.columns(3)
+        m1.metric("확인된 항목", f"{len(items_data)}개")
+        m2.metric("정상 범위", f"{normal_count}개")
+        m3.metric("주의 필요", f"{len(caution_items)}개")
+
+        if caution_items:
+            st.warning(f"🟠 **주의가 필요한 항목:** {', '.join(caution_items)}")
+        else:
+            st.success("🟢 확인된 모든 검사항목이 정상 참고치 범위 내에 있습니다.")
+
+        for item in items_data:
+            badge_html = '<span class="badge-normal">정상</span>' if item["is_normal"] else '<span class="badge-caution">주의 필요</span>'
+            row_html = f'<div class="metric-row-card"><div><div class="metric-name">{item["name"]}</div><div class="metric-ref">정상 참고치: {item["ref_str"]}</div></div><div class="metric-right"><div class="metric-val">{item["value_str"]}</div>{badge_html}</div></div>'
+            st.markdown(row_html, unsafe_allow_html=True)
+
+        st.caption("※ 위 결과는 일반 건강검진 참고치를 기준으로 단순 비교한 내용이며, 정확한 의학적 판정은 검진기관 소견서를 확인하세요.")
+    else:
+        st.info("STEP 01에서 건강검진 결과표를 올리거나 STEP 02에 수치를 입력하면 항목별 정상 범위 리포트가 자동으로 나타납니다.")
+
+st.write("")
+
+with st.container(border=True):
+    st.markdown('<div class="card-header"><span class="step-badge">STEP 04</span><span class="card-title">AI 당뇨 참고 분석</span></div>', unsafe_allow_html=True)
+    st.caption("STEP 02에 입력된 8가지 항목을 바탕으로 학습된 딥러닝 모델의 참고 지수를 확인합니다.")
+
+    if st.button("AI 분석 결과 확인하기", type="primary", use_container_width=True):
+        inputs = {
+            "임신횟수": pregnancies,
+            "혈당": glucose,
+            "혈압": blood_pressure,
+            "피부두께": skin_thickness,
+            "인슐린": insulin,
+            "BMI": bmi,
+            "가족력지수": diabetes_pedigree,
+            "나이": age,
+        }
+
+        empty_fields = [name for name, value in inputs.items() if value is None]
+        invalid_zero_fields = []
+        if glucose is not None and glucose <= 0:
+            invalid_zero_fields.append("공복 혈당(0 이하 불가)")
+        if blood_pressure is not None and blood_pressure <= 0:
+            invalid_zero_fields.append("이완기 혈압(0 이하 불가)")
+        if skin_thickness is not None and skin_thickness <= 0:
+            invalid_zero_fields.append("피부두께(0 이하 불가)")
+        if bmi is not None and bmi <= 0:
+            invalid_zero_fields.append("BMI(0 이하 불가)")
+        if diabetes_pedigree is not None and diabetes_pedigree <= 0:
+            invalid_zero_fields.append("가족력 지수(0 이하 불가)")
+
+        if empty_fields:
+            st.error(f"❌ 누락된 입력 항목이 있습니다: **{', '.join(empty_fields)}**\n\nSTEP 02의 빈 칸을 모두 채운 뒤 다시 실행해 주세요.")
+        elif invalid_zero_fields:
+            st.error(f"🚫 생리적으로 불가능한 엉뚱한 값이 입력되었습니다: **{', '.join(invalid_zero_fields)}**\n\n올바른 검사 수치를 입력한 뒤 다시 분석해 주세요.")
+        else:
+            columns = ["임신횟수", "혈당", "혈압", "피부두께", "인슐린", "BMI", "가족력지수", "나이"]
+            input_df = pd.DataFrame([[
+                pregnancies, glucose, blood_pressure, skin_thickness,
+                insulin, bmi, diabetes_pedigree, age
+            ]], columns=columns)
+
+            input_scaled = scaler.transform(input_df)
+            probability = float(model.predict(input_scaled, verbose=0)[0][0])
+            percent = probability * 100
+
+            result_html = f'<div class="ai-result-card"><div class="ai-score-label">📊 딥러닝 학습 모델 기준 참고 지수</div><div class="ai-score-value">{percent:.1f}%</div></div>'
+            st.markdown(result_html, unsafe_allow_html=True)
+            st.progress(min(max(probability, 0.0), 1.0))
+
+            # 3단계 안전장치 판정 (낮은 위험 / 애매한 구간 재검사 권장 / 높은 위험)
+            if probability < 0.35:
+                st.success("🟢 **[낮은 위험 구간]** 입력된 수치는 학습 데이터 기준으로 일반적인 정상 범주에 가깝습니다. 정기적인 건강검진으로 꾸준히 관리하세요.")
+            elif probability <= 0.65:
+                st.warning("🟡 **[애매한 경계 구간 · 재검사 권장]** 수치가 정상과 위험의 경계 영역에 위치합니다. 식습관·컨디션에 따라 변동될 수 있으므로 **공복 상태에서 재검사**를 진행하거나 의료진 상담을 권장합니다.")
+            else:
+                st.error("🔴 **[높은 위험 구간 · 전문의 상담 권장]** 입력된 수치는 학습 데이터 기준으로 당뇨 위험군 특성과 유사합니다. 반드시 내과 또는 가정의학과 전문의와 정밀 검사를 상담하세요.")
+
+            st.caption("※ 본 결과는 딥러닝 학습용 데이터셋을 기반으로 산출된 교육·참고용 수치이며, 의학적 확진 진단이 아닙니다.")
+
+FOOTER_HTML = '<div class="footer-text">CHECK ON (체크온) · 스마트 건강검진 결과 분석 서비스<br>본 서비스는 교육 및 건강 정보 확인 목적의 참고용 도구입니다.</div>'
+st.markdown(FOOTER_HTML, unsafe_allow_html=True)
