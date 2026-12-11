@@ -25,17 +25,15 @@ CSS_STYLE = """
 <style>
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
 
-:root, html, body, .stApp {
-    color-scheme: light !important;
+html, body, [class*="css"] {
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
 }
 
+/* 기본 라이트 모드 스타일 */
 .stApp {
     background-color: #F0F5FA !important;
     color: #102A43 !important;
 }
-
-/* 모바일 다크모드에서도 기본 텍스트/캡션/라벨 가독성 고정 */
 .stMarkdown p, .stMarkdown li, [data-testid="stText"] {
     color: #1E3A5F !important;
 }
@@ -46,8 +44,6 @@ label, label p, [data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] p {
     color: #102A43 !important;
     font-weight: 600 !important;
 }
-
-/* 탭(파일 업로드 / 카메라) 글자색 고정 */
 button[data-baseweb="tab"] p {
     color: #486581 !important;
     font-weight: 600 !important;
@@ -56,8 +52,6 @@ button[data-baseweb="tab"][aria-selected="true"] p {
     color: #0F52BA !important;
     font-weight: 800 !important;
 }
-
-/* 파일 업로더 영역 및 버튼 스타일 */
 section[data-testid="stFileUploaderDropzone"] {
     background-color: #F7FAFD !important;
     border: 1.5px dashed #7FB0EC !important;
@@ -75,8 +69,6 @@ section[data-testid="stFileUploaderDropzone"] button {
     border: 1px solid #B8D4F8 !important;
     font-weight: 700 !important;
 }
-
-/* 숫자 입력 칸 및 +/- 버튼 다크모드 방지 */
 div[data-baseweb="input"] {
     background-color: #F8FBFF !important;
     border: 1px solid #CBD5E1 !important;
@@ -96,7 +88,6 @@ div[data-baseweb="input"] button {
     color: #0F52BA !important;
 }
 
-/* 상단 네비게이션 */
 .top-nav { display: flex; justify-content: space-between; align-items: center; background-color: #FFFFFF; padding: 0.85rem 1.2rem; border-radius: 14px; border: 1px solid #E1EBF5; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(15, 82, 186, 0.04); }
 .brand-wrap { display: flex; align-items: center; gap: 0.65rem; }
 .nav-logo-text { font-size: 1.25rem; font-weight: 900; color: #0F52BA !important; letter-spacing: -0.5px; line-height: 1.1; }
@@ -104,28 +95,23 @@ div[data-baseweb="input"] button {
 .nav-logo-sub { font-size: 0.74rem; color: #627D98 !important; font-weight: 600; margin-top: 2px; }
 .nav-badge { background-color: #EBF3FE; color: #1D63DC !important; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.7rem; border-radius: 20px; white-space: nowrap; }
 
-/* 메인 히어로 배너 */
 .hero-banner { background: linear-gradient(125deg, #0B46A3 0%, #1E6CEB 60%, #4A90E2 100%); padding: 1.7rem 1.6rem; border-radius: 18px; color: #FFFFFF !important; margin-bottom: 1.1rem; box-shadow: 0 10px 25px rgba(15, 82, 186, 0.18); }
 .hero-top { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.8rem; }
 .hero-tag { display: inline-block; background: rgba(255, 255, 255, 0.18); color: #FFFFFF !important; padding: 0.22rem 0.65rem; border-radius: 6px; font-size: 0.76rem; font-weight: 600; margin-bottom: 0.35rem; }
 .hero-banner h1 { color: #FFFFFF !important; font-size: 1.45rem; font-weight: 800; margin: 0; letter-spacing: -0.6px; line-height: 1.3; }
 .hero-banner p { color: #E8F1FC !important; font-size: 0.92rem; margin: 0; line-height: 1.55; }
 
-/* 4단계 진행 바 */
 .stepper-wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-bottom: 1.1rem; }
 .step-pill { background-color: #FFFFFF; border: 1px solid #DCE7F3; border-radius: 10px; padding: 0.5rem 0.25rem; text-align: center; font-size: 0.75rem; font-weight: 700; color: #1E3A5F !important; }
 .step-pill span { display: block; font-size: 0.68rem; color: #1D63DC !important; margin-bottom: 0.1rem; }
 
-/* 안내 배너 */
 .disclaimer-box { background-color: #FFFFFF; border: 1px solid #D6E4F5; border-left: 4px solid #1D63DC; padding: 0.85rem 1rem; border-radius: 10px; color: #334E68 !important; font-size: 0.84rem; line-height: 1.5; margin-bottom: 1.2rem; }
 
-/* 카드 컨테이너 및 헤더 */
 div[data-testid="stVerticalBlockBorderWrapper"] { background-color: #FFFFFF !important; border-radius: 16px; border: 1px solid #DCE7F3; padding: 0.8rem; box-shadow: 0 4px 14px rgba(15, 82, 186, 0.04); }
 .card-header { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.25rem; }
 .step-badge { background-color: #0F52BA; color: #FFFFFF !important; font-size: 0.74rem; font-weight: 800; padding: 0.22rem 0.6rem; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
 .card-title { color: #102A43 !important; font-size: 1.1rem; font-weight: 800; letter-spacing: -0.3px; line-height: 1.3; }
 
-/* 검진 결과 개별 카드 */
 .metric-row-card { display: flex; justify-content: space-between; align-items: center; background-color: #F8FBFF; border: 1px solid #E3EDF8; border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 0.55rem; }
 .metric-name { font-weight: 700; color: #102A43 !important; font-size: 0.94rem; }
 .metric-ref { font-size: 0.78rem; color: #627D98 !important; margin-top: 0.15rem; }
@@ -134,19 +120,147 @@ div[data-testid="stVerticalBlockBorderWrapper"] { background-color: #FFFFFF !imp
 .badge-normal { background-color: #E0F2FE; color: #0369A1 !important; font-weight: 700; font-size: 0.78rem; padding: 0.26rem 0.6rem; border-radius: 20px; white-space: nowrap; }
 .badge-caution { background-color: #FEF3C7; color: #B45309 !important; font-weight: 700; font-size: 0.78rem; padding: 0.26rem 0.6rem; border-radius: 20px; white-space: nowrap; }
 
-/* 요약 메트릭 수치 */
 [data-testid="stMetricLabel"] p { color: #486581 !important; }
 [data-testid="stMetricValue"] div { color: #0F52BA !important; }
 
-/* 주요 버튼 */
 div.stButton > button[kind="primary"] { background: linear-gradient(90deg, #0F52BA 0%, #2575FC 100%) !important; color: #FFFFFF !important; border: none !important; border-radius: 12px; font-weight: 700; font-size: 1.05rem; padding: 0.75rem 1rem; box-shadow: 0 4px 12px rgba(15, 82, 186, 0.22); }
 div.stButton > button[kind="primary"] p { color: #FFFFFF !important; }
 
-/* AI 결과 카드 */
 .ai-result-card { background: linear-gradient(180deg, #F4F9FF 0%, #FFFFFF 100%); border: 1.5px solid #B8D4F8; border-radius: 14px; padding: 1.2rem 1.3rem; margin-top: 0.8rem; }
 .ai-score-label { font-size: 0.86rem; font-weight: 700; color: #486581 !important; }
 .ai-score-value { font-size: 2.1rem; font-weight: 800; color: #0F52BA !important; margin: 0.2rem 0 0.5rem 0; }
 .footer-text { text-align: center; color: #829AB1 !important; font-size: 0.78rem; margin-top: 2rem; padding-bottom: 1rem; }
+
+/* 다크 모드 자동 감지 및 배경·카드·텍스트 색상 전환 */
+@media (prefers-color-scheme: dark) {
+    .stApp {
+        background-color: #0B1120 !important;
+        color: #F8FAFC !important;
+    }
+    .stMarkdown p, .stMarkdown li, [data-testid="stText"] {
+        color: #E2E8F0 !important;
+    }
+    [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p, .stCaption, small {
+        color: #94A3B8 !important;
+    }
+    label, label p, [data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] p {
+        color: #F1F5F9 !important;
+    }
+    button[data-baseweb="tab"] p {
+        color: #94A3B8 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] p {
+        color: #60A5FA !important;
+    }
+    section[data-testid="stFileUploaderDropzone"] {
+        background-color: #0F172A !important;
+        border: 1.5px dashed #3B82F6 !important;
+    }
+    section[data-testid="stFileUploaderDropzone"] span,
+    section[data-testid="stFileUploaderDropzone"] small,
+    section[data-testid="stFileUploaderDropzone"] div {
+        color: #CBD5E1 !important;
+    }
+    section[data-testid="stFileUploaderDropzone"] button {
+        background-color: #1E293B !important;
+        color: #60A5FA !important;
+        border: 1px solid #334155 !important;
+    }
+    div[data-baseweb="input"] {
+        background-color: #0F172A !important;
+        border: 1px solid #334155 !important;
+    }
+    div[data-baseweb="input"] input {
+        color: #F8FAFC !important;
+        -webkit-text-fill-color: #F8FAFC !important;
+    }
+    div[data-baseweb="input"] input::placeholder {
+        color: #64748B !important;
+        -webkit-text-fill-color: #64748B !important;
+    }
+    div[data-baseweb="input"] button {
+        background-color: #1E293B !important;
+        color: #60A5FA !important;
+    }
+    .top-nav {
+        background-color: #131C31 !important;
+        border-color: #233252 !important;
+    }
+    .nav-logo-text {
+        color: #F8FAFC !important;
+    }
+    .nav-logo-text span {
+        color: #60A5FA !important;
+    }
+    .nav-logo-sub {
+        color: #94A3B8 !important;
+    }
+    .nav-badge {
+        background-color: #1E293B !important;
+        color: #60A5FA !important;
+    }
+    .step-pill {
+        background-color: #131C31 !important;
+        border-color: #233252 !important;
+        color: #E2E8F0 !important;
+    }
+    .step-pill span {
+        color: #60A5FA !important;
+    }
+    .disclaimer-box {
+        background-color: #131C31 !important;
+        border-color: #233252 !important;
+        border-left: 4px solid #3B82F6 !important;
+        color: #CBD5E1 !important;
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #131C31 !important;
+        border-color: #233252 !important;
+    }
+    .card-title {
+        color: #F8FAFC !important;
+    }
+    .metric-row-card {
+        background-color: #0F172A !important;
+        border-color: #1E293B !important;
+    }
+    .metric-name {
+        color: #F8FAFC !important;
+    }
+    .metric-ref {
+        color: #94A3B8 !important;
+    }
+    .metric-val {
+        color: #60A5FA !important;
+    }
+    .badge-normal {
+        background-color: #0C4A6E !important;
+        color: #7DD3FC !important;
+    }
+    .badge-caution {
+        background-color: #78350F !important;
+        color: #FCD34D !important;
+    }
+    [data-testid="stMetricLabel"] p {
+        color: #94A3B8 !important;
+    }
+    [data-testid="stMetricValue"] div {
+        color: #60A5FA !important;
+    }
+    .ai-result-card {
+        background: linear-gradient(180deg, #16223A 0%, #131C31 100%) !important;
+        border-color: #2D4A7C !important;
+    }
+    .ai-score-label {
+        color: #94A3B8 !important;
+    }
+    .ai-score-value {
+        color: #60A5FA !important;
+    }
+    .footer-text {
+        color: #64748B !important;
+    }
+}
 </style>
 """
 st.markdown(CSS_STYLE, unsafe_allow_html=True)
